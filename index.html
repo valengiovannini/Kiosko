@@ -121,7 +121,7 @@
   });
   document.getElementById('btnShare').addEventListener('click',function(e){
     e.stopPropagation();
-    var msg='Me salió este juguete de la cápsula del kiosko · '+ARTIST+' '+HANDLE;
+    var msg='¡Mirá lo que me tocó! 🎁 https://valengiovannini.com';
     if(!navigator.share){
       toast('Este navegador no permite compartir. Te la descargo para que la compartas vos.');
       (ready?Promise.resolve(ready):prepare()).then(function(r){ download(r.blob); });
