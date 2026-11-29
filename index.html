@@ -101,8 +101,23 @@
     var a=document.getElementById('actions');
     a.classList.remove('show'); a.setAttribute('aria-hidden','true');
   };
+  /* iPhone/iPad: Safari no puede guardar directo en Fotos; se abre el menú de compartir
+     solo con la imagen (sin texto), que muestra "Guardar imagen" → va al carrete.
+     Android: la descarga normal ya aparece en la Galería / Google Fotos (álbum Descargas). */
+  var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   document.getElementById('btnDownload').addEventListener('click',function(e){
-    e.stopPropagation(); window.kioskoCompose().then(download);
+    e.stopPropagation();
+    if(IOS&&ready&&navigator.canShare&&navigator.canShare({files:[ready.file]})){
+      navigator.share({files:[ready.file]}).catch(function(err){
+        if(err&&err.name==='AbortError') return;
+        download(ready.blob);
+      });
+      return;
+    }
+    (ready?Promise.resolve(ready):prepare()).then(function(r){
+      download(r.blob);
+      if(!IOS) toast('Listo: la imagen queda en tu Galería, en Descargas.');
+    });
   });
   document.getElementById('btnShare').addEventListener('click',function(e){
     e.stopPropagation();
