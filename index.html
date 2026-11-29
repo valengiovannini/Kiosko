@@ -634,6 +634,8 @@ window.__boot(function(){
   var GLB_TURN={'condor.glb?v=3':-90,'tranvia.glb?v=2':50,'pasaje_sm.glb?v=2':-35,'malla.glb?v=5':-35,'museo.glb?v=3':-30,'jirafa.glb?v=3':-20};
   /* GLB_TONE: qué tan apagado se ve el color de cada modelo (1 = tal cual; menos = más oscuro). Por defecto 0.82 */
   var GLB_TONE={'virgen.glb?v=2':0.66,'tranvia.glb?v=2':0.66,'pasaje_sm.glb?v=2':0.66,'portones.glb?v=2':0.66,'malla.glb?v=5':0.62,'museo.glb?v=3':0.58,'carrito.glb?v=3':0.62,'jirafa.glb?v=3':0.62};
+  /* GLB_SCALE: tamaño de cada modelo (1 = normal; 1.2 = 20 % más grande) */
+  var GLB_SCALE={'jirafa.glb?v=3':1.2};
   var glbCache={}, glbWait={}, glbFailed={};
   function loadGlb(file,cb){
     if(glbCache[file]){ cb(); return; }
@@ -645,7 +647,7 @@ window.__boot(function(){
       if(GLB_TURN[file]){ obj.rotation.y=GLB_TURN[file]*Math.PI/180; obj.updateMatrixWorld(true); }
       var box=new THREE.Box3().setFromObject(obj), sz=new THREE.Vector3(), ce=new THREE.Vector3();
       box.getSize(sz); box.getCenter(ce);
-      var k=1.45/Math.max(sz.y,sz.x*0.8,sz.z*0.8);
+      var k=1.45/Math.max(sz.y,sz.x*0.8,sz.z*0.8)*(GLB_SCALE[file]||1);
       obj.position.sub(ce).multiplyScalar(k);
       obj.scale.multiplyScalar(k);
       /* sin sumar luz: se bajan los reflejos del entorno y se apaga un poco el color,
