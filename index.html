@@ -317,7 +317,8 @@ window.__boot(function(){
     setT(toyHolder,0,0.15,0,0,0);
   }
   function poseOpen(){
-    setT(capTop,-0.15,1.85,0.1,0.22,0.8); setT(capBot,0.05,-0.7,0.1,-0.06,0.8);
+    /* las tapas se van hacia atrás (z negativo), como otra capa, para que el juguete nunca las atraviese */
+    setT(capTop,-0.15,1.85,-1.9,0.22,0.8); setT(capBot,0.05,-0.7,-1.9,-0.06,0.8);
     setT(toyHolder,0,0.4,0,0,1.4);
   }
   poseIdle();
