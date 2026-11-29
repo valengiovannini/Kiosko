@@ -24,6 +24,14 @@
   #view canvas{display:block;width:100%;height:100%}
   #hint{min-height:22px;font-size:15px;margin:0;text-align:center;font-style:italic}
   #fail{display:none;max-width:320px;text-align:center;margin:30px 0}
+  /* aviso "giralo con el dedo" */
+  #spinHint{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
+    display:flex;flex-direction:column;align-items:center;gap:4px;color:#0d2a73;font:italic 15px/1.2 Georgia,"Times New Roman",serif;
+    opacity:0;pointer-events:none;transition:opacity .5s ease}
+  #spinHint.show{opacity:.9}
+  #spinHint svg{width:46px;height:46px;animation:swipe 1.6s ease-in-out infinite}
+  @keyframes swipe{0%,100%{transform:translateX(-16px) rotate(-8deg)}50%{transform:translateX(16px) rotate(8deg)}}
+  @media (prefers-reduced-motion:reduce){#spinHint svg{animation:none}}
 
   #actions{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;
     opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .6s ease,transform .6s ease;z-index:5}
@@ -148,6 +156,13 @@
 
 <div id="view" aria-label="Cápsula sorpresa en 3D"></div>
 <p id="hint"></p>
+<div id="spinHint" aria-hidden="true">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 26V12a3 3 0 0 1 6 0v11"/><path d="M24 22v-3a3 3 0 0 1 6 0v4"/><path d="M30 22a3 3 0 0 1 6 0v6c0 7-4 12-11 12h-1c-4 0-7-2-9-5l-5-8a3 3 0 0 1 5-3l2 3"/>
+    <path d="M8 8h8M8 8l3-3M8 8l3 3" opacity=".6"/><path d="M40 8h-8M40 8l-3-3M40 8l-3 3" opacity=".6"/>
+  </svg>
+  <span>Giralo con el dedo</span>
+</div>
 <p id="fail">No se pudo cargar la escena 3D. Revisá tu conexión y volvé a acercar el celular.</p>
 
 
@@ -763,12 +778,17 @@ window.__boot(function(){
     try{ localStorage.setItem('kiosko3d_mza_last',String(i)); }catch(e){}
     hint.textContent='';
     var tok=++openToken;
+    /* aviso de giro: solo la primera vez, se va al tocar o a los 4 s */
+    var seen=false; try{ seen=localStorage.getItem('kiosko_spinhint')==='1'; }catch(e){}
+    if(!seen){ setTimeout(function(){ if(tok===openToken&&state===2){ spinHint.classList.add('show'); spinHintAt=performance.now(); } },1900); }
+    invite=performance.now()+1300;   /* mini giro de invitación al aparecer */
     setTimeout(function(){ if(tok===openToken&&state===2&&window.__toyImage&&window.kioskoShowActions) window.kioskoShowActions(); },1700);
     if(navigator.vibrate){ try{navigator.vibrate(30);}catch(e){} }
   }
-  var openToken=0;
+  var openToken=0, invite=0, spinHintAt=0, spinHint=document.getElementById('spinHint');
+  function hideSpinHint(){ if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); try{ localStorage.setItem('kiosko_spinhint','1'); }catch(e){} } }
   function closeCapsule(){
-    openToken++; state=0; openAt=0; busy=true;
+    openToken++; state=0; openAt=0; busy=true; spinHint.classList.remove('show'); spinHintAt=0; invite=0;
     clearTimeout(autoT);
     if(window.kioskoHideActions) window.kioskoHideActions();
     poseIdle();                       /* el juguete se achica hacia adentro y las mitades se juntan */
@@ -790,7 +810,7 @@ window.__boot(function(){
     else if(state===0){ clearTimeout(autoT); crack(); }
   });
   var moved=0;
-  view.addEventListener('pointerdown',function(e){ dragging=true; lastX=e.clientX; lastY=e.clientY; moved=0; vYaw=0; vPitch=0; });
+  view.addEventListener('pointerdown',function(e){ hideSpinHint(); invite=0; dragging=true; lastX=e.clientX; lastY=e.clientY; moved=0; vYaw=0; vPitch=0; });
   var lastY=0, pitch=0, vYaw=0, vPitch=0;
   window.addEventListener('pointermove',function(e){
     if(!dragging) return;
@@ -863,7 +883,10 @@ window.__boot(function(){
     if(state===2){
       if(current&&current.userData.free){
         if(!dragging){ yaw+=vYaw; vYaw*=0.94; pitch=Math.max(-0.35,Math.min(0.95,pitch+vPitch)); vPitch*=0.9; }
-        toyHolder.rotation.set(pitch,yaw,0,'YXZ');
+        var inv=0;
+        if(invite&&!dragging){ var it=(now-invite)/1400; if(it>=1) invite=0; else if(it>0) inv=Math.sin(it*Math.PI*2)*0.5*(1-it); }
+        if(spinHintAt&&now-spinHintAt>4000){ spinHintAt=0; hideSpinHint(); }
+        toyHolder.rotation.set(pitch,yaw+inv,0,'YXZ');
       }else if(current&&current.userData.flat){
         /* balanceo suave (unos 15° para cada lado) + lo que lo inclines con el dedo, que vuelve solo */
         if(!dragging){ yaw*=0.92; pitch*=0.92; }
