@@ -28,11 +28,11 @@
   }
   window.kioskoCompose=function(){
     var raw=window.__toyName||'', file=SHARE[raw];
-    var src=file?('share/'+file+'.jpg?v=1'):window.__toyImage;
+    var src=file?('share/'+file+'.jpg?v=2'):window.__toyImage;
     return fontsReady().then(function(){ return loadImg(src).catch(function(){ return loadImg(window.__toyImage).then(function(i){ file=null; return i; }); }); }).then(function(img){
       var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H;
       var g=c.getContext('2d');
-      g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+      g.fillStyle='#f4efe4'; g.fillRect(0,0,W,H);
       if(file){ g.drawImage(img,0,0); }
       else{
         var fs=Math.min(800/img.width,780/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=100+(780-th)*0.6;
