@@ -106,7 +106,7 @@
   });
   document.getElementById('btnShare').addEventListener('click',function(e){
     e.stopPropagation();
-    var msg='¡Mirá lo que me tocó! 🎁 https://valengiovannini.com';
+    var msg='🎁 ¡Mirá lo que me tocó en el carrito de golosinas de instagram.com/valengiovannini !';
     if(!navigator.share){
       toast('Este navegador no permite compartir. Te la descargo para que la compartas vos.');
       (ready?Promise.resolve(ready):prepare()).then(function(r){ download(r.blob); });
