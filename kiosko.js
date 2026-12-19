@@ -3,25 +3,45 @@
 /* Arma la imagen para descargar/compartir: el juguete, su sombra y la firma de la artista.
    No depende de la escena 3D: usa la imagen del juguete (window.__toyImage). */
 (function(){
-  var ARTIST='Valentina Giovannini', HANDLE='www.valengiovannini.com', FILE='juguete-kiosko-valentina-giovannini.jpg';
+  var HANDLE='valengiovannini', INK='#252e57';
+  var FILE='me-toco-kiosko.jpg';
+  /* nombre que se muestra en la imagen (si no está acá, se usa el nombre interno) */
+  var DISPLAY={'Carrito de golosinas (foto)':'Carrito de golosinas','Museo Cornú':'Museo Cornelio Moyano','Monumento':'Virgen','Muñeco en malla':'Hombre en malla'};
+  /* tipografías: primero las de Valentina (si algún día se suben a la carpeta fonts/), si no las libres parecidas */
+  var SERIF='"Garamond Premier Pro Display","Garamond Premier Pro","EB Garamond",Georgia,serif';
+  var SANS='"Aller","Source Sans 3","Helvetica Neue",Arial,sans-serif';
   function loadImg(src){ return new Promise(function(ok,ko){ var i=new Image(); i.onload=function(){ok(i);}; i.onerror=ko; i.src=src; }); }
-  /* espera a que EB Garamond esté cargada (si no carga, usa Georgia) */
   function fontsReady(){
     if(!document.fonts||!document.fonts.load) return Promise.resolve();
     var t=new Promise(function(ok){ setTimeout(ok,2500); });
-    return Promise.race([Promise.all([document.fonts.load('500 62px "EB Garamond"'),document.fonts.load('32px "EB Garamond"')]),t]).catch(function(){});
+    return Promise.race([Promise.all([document.fonts.load('400 40px '+SERIF),document.fonts.load('300 92px '+SANS),document.fonts.load('400 30px '+SANS)]),t]).catch(function(){});
+  }
+  function igIcon(g,x,y,s){   /* ícono de Instagram de línea */
+    var r=s*0.28, w=Math.max(2,s*0.09);
+    g.lineWidth=w; g.beginPath();
+    g.moveTo(x+r,y); g.arcTo(x+s,y,x+s,y+s,r); g.arcTo(x+s,y+s,x,y+s,r); g.arcTo(x,y+s,x,y,r); g.arcTo(x,y,x+s,y,r); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(x+s/2,y+s/2,s*0.24,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(x+s*0.76,y+s*0.24,s*0.06,0,Math.PI*2); g.fill();
   }
   window.kioskoCompose=function(){
     return fontsReady().then(function(){ return loadImg(window.__toyImage); }).then(function(img){
       var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H;
       var g=c.getContext('2d');
       g.fillStyle='#f4efe4'; g.fillRect(0,0,W,H);
-      var fs=Math.min(840/img.width,860/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=150+(860-th)*0.55;
+      var fs=Math.min(800/img.width,800/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=100+(800-th)*0.55;
       g.drawImage(img,tx,ty,tw,th);
-      var yd=1100; g.fillStyle='#1b1b1b';
-      g.globalAlpha=1; g.textAlign='center'; g.textBaseline='alphabetic';
-      g.font='500 42px "EB Garamond", Georgia, "Times New Roman", serif'; g.fillText(ARTIST,W/2,yd+78);
-      g.globalAlpha=0.6; g.font='26px "EB Garamond", Georgia, "Times New Roman", serif'; g.fillText(HANDLE,W/2,yd+116); g.globalAlpha=1;
+      g.fillStyle=INK; g.strokeStyle=INK; g.textAlign='center'; g.textBaseline='alphabetic';
+      /* "Me tocó…" sutil */
+      g.globalAlpha=0.8; g.font='400 40px '+SERIF; g.fillText('Me tocó…',W/2,1010);
+      /* nombre del juguete, protagonista (se achica si no entra) */
+      var raw=window.__toyName||'', name=DISPLAY[raw]||raw, size=92;
+      g.globalAlpha=1; g.font='300 '+size+'px '+SANS;
+      while(size>48&&g.measureText(name).width>940){ size-=4; g.font='300 '+size+'px '+SANS; }
+      g.fillText(name,W/2,1105);
+      /* ícono de Instagram + usuario */
+      g.globalAlpha=0.75; g.font='400 30px '+SANS; g.textAlign='left';
+      var hw=g.measureText(HANDLE).width, s=30, gap=12, x0=W/2-(s+gap+hw)/2;
+      igIcon(g,x0,1236,s); g.fillText(HANDLE,x0+s+gap,1261); g.globalAlpha=1;
       return new Promise(function(ok){ c.toBlob(ok,'image/jpeg',0.92); });
     });
   };
@@ -689,7 +709,7 @@ window.__boot(function(){
     if(sessionToy<0){ sessionToy=forced(); if(sessionToy<0) sessionToy=pick(); }
     var i=sessionToy;
     if(current){ toyHolder.remove(current); }
-    current=makers[i](); toyHolder.add(current); yaw=0; pitch=0; vYaw=0; vPitch=0; toyHolder.rotation.set(0,0,0);
+    current=makers[i](); window.__toyName=info[i].name; toyHolder.add(current); yaw=0; pitch=0; vYaw=0; vPitch=0; toyHolder.rotation.set(0,0,0);
     poseOpen(); state=2; openAt=performance.now();
     if(found.indexOf(i)<0){ found.push(i); save(found); }
     try{ localStorage.setItem('kiosko3d_mza_last',String(i)); }catch(e){}
