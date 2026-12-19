@@ -6,7 +6,10 @@
   var HANDLE='valengiovannini', INK='#252e57';
   var FILE='me-toco-kiosko.jpg';
   /* nombre que se muestra en la imagen (si no está acá, se usa el nombre interno) */
-  var DISPLAY={'Carrito de golosinas (foto)':'Carrito de golosinas','Museo Cornú':'Museo Cornelio Moyano','Monumento':'Virgen','Muñeco en malla':'Hombre en malla'};
+  var DISPLAY={"Carrito de golosinas (foto)": "Carrito de golosinas\nde la Plaza Independencia", "Museo Cornú": "Museo Cornelio Moyano", "Muñeco en malla": "Charly tirándose a la pileta", "Pasaje San Martín": "Pasaje San Martín", "Monumento": "Predio de la Virgen", "Monumento al Cóndor": "Monumento al Cóndor", "Portones del Parque": "Portones del\nParque San Martín", "Robotín": "Robotín de Racing\nde la Plaza Independencia", "Tranvía": "Metrotranvía", "Jirafa": "Ex estación de servicio\nLa Jirafa", "Piedra de colores": "Piedra de colores\nde Chacras de Coria", "Cerro de la Gloria": "Monumento al Ejército de los Andes\ndel Cerro de la Gloria"};
+  /* imagen ya armada (juguete recortado + sombra, fondo blanco) para descargar/compartir; carpeta share/ */
+  var SHARE={"Carrito de golosinas (foto)": "carrito", "Museo Cornú": "museo", "Muñeco en malla": "charly", "Pasaje San Martín": "pasaje", "Monumento": "virgen", "Monumento al Cóndor": "condor", "Portones del Parque": "portones", "Robotín": "robotin", "Tranvía": "metrotranvia", "Jirafa": "jirafa", "Piedra de colores": "piedra", "Cerro de la Gloria": "cerro"};
+  window.kioskoDisplayName=function(raw){ return DISPLAY[raw]||raw||''; };
   /* tipografías: primero las de Valentina (si algún día se suben a la carpeta fonts/), si no las libres parecidas */
   var SERIF='"Garamond Premier Pro Display","Garamond Premier Pro","EB Garamond",Georgia,serif';
   var SANS='"Aller","Source Sans 3","Helvetica Neue",Arial,sans-serif';
@@ -14,7 +17,7 @@
   function fontsReady(){
     if(!document.fonts||!document.fonts.load) return Promise.resolve();
     var t=new Promise(function(ok){ setTimeout(ok,2500); });
-    return Promise.race([Promise.all([document.fonts.load('700 42px '+SERIF),document.fonts.load('300 92px '+SANS),document.fonts.load('400 30px '+SANS)]),t]).catch(function(){});
+    return Promise.race([Promise.all([document.fonts.load('700 42px '+SERIF),document.fonts.load('300 63px '+SANS),document.fonts.load('400 30px '+SANS)]),t]).catch(function(){});
   }
   function igIcon(g,x,y,s){   /* ícono de Instagram de línea */
     var r=s*0.28, w=Math.max(2,s*0.09);
@@ -24,20 +27,27 @@
     g.beginPath(); g.arc(x+s*0.76,y+s*0.24,s*0.06,0,Math.PI*2); g.fill();
   }
   window.kioskoCompose=function(){
-    return fontsReady().then(function(){ return loadImg(window.__toyImage); }).then(function(img){
+    var raw=window.__toyName||'', file=SHARE[raw];
+    var src=file?('share/'+file+'.jpg?v=1'):window.__toyImage;
+    return fontsReady().then(function(){ return loadImg(src).catch(function(){ return loadImg(window.__toyImage).then(function(i){ file=null; return i; }); }); }).then(function(img){
       var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H;
       var g=c.getContext('2d');
       g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
-      var fs=Math.min(800/img.width,800/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=100+(800-th)*0.55;
-      g.drawImage(img,tx,ty,tw,th);
+      if(file){ g.drawImage(img,0,0); }
+      else{
+        var fs=Math.min(800/img.width,780/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=100+(780-th)*0.6;
+        g.drawImage(img,tx,ty,tw,th);
+      }
       g.fillStyle=INK; g.strokeStyle=INK; g.textAlign='center'; g.textBaseline='alphabetic';
-      /* "Me tocó…" sutil */
-      g.globalAlpha=1; g.font='700 42px '+SERIF; g.fillText('Me tocó…',W/2,1012);
-      /* nombre del juguete, protagonista (se achica si no entra) */
-      var raw=window.__toyName||'', name=DISPLAY[raw]||raw, size=80;
-      g.globalAlpha=1; g.font='300 '+size+'px '+SANS;
-      while(size>44&&g.measureText(name).width>820){ size-=2; g.font='300 '+size+'px '+SANS; }
-      g.fillText(name,W/2,1098);
+      /* nombre del juguete (uno o dos renglones), protagonista; "Me tocó…" arriba, sutil */
+      var lines=window.kioskoDisplayName(raw).split('\n'), size=63;
+      g.font='300 '+size+'px '+SANS;
+      function widest(){ var m=0; lines.forEach(function(l){ m=Math.max(m,g.measureText(l).width); }); return m; }
+      while(size>44&&widest()>900){ size-=2; g.font='300 '+size+'px '+SANS; }
+      var lh=Math.round(size*1.1), y0=1168-lh*(lines.length-1);
+      g.font='700 42px '+SERIF; g.fillText('Me tocó…',W/2,y0-72);
+      g.font='300 '+size+'px '+SANS;
+      lines.forEach(function(l,k){ g.fillText(l,W/2,y0+k*lh); });
       /* ícono de Instagram + usuario */
       g.globalAlpha=0.75; g.font='400 30px '+SANS; g.textAlign='left';
       var hw=g.measureText(HANDLE).width, s=30, gap=12, x0=W/2-(s+gap+hw)/2;
@@ -65,10 +75,13 @@
   }
   window.kioskoShowActions=function(){
     prepare().catch(function(){});
+    var lb=document.getElementById('toyLabel');
+    if(lb){ lb.querySelector('.n').textContent=window.kioskoDisplayName(window.__toyName); lb.classList.add('show'); }
     var a=document.getElementById('actions');
     a.classList.add('show'); a.setAttribute('aria-hidden','false');
   };
   window.kioskoHideActions=function(){
+    var lb=document.getElementById('toyLabel'); if(lb) lb.classList.remove('show');
     var a=document.getElementById('actions');
     a.classList.remove('show'); a.setAttribute('aria-hidden','true');
   };
@@ -600,10 +613,10 @@ window.__boot(function(){
      La foto se sigue usando para la imagen de descargar/compartir. */
   /* cambiar el número (?v=) cada vez que se actualiza un modelo.
      GLB_TURN: cuánto girar el modelo para que quede de frente a la cámara (en grados) */
-  var GLB_TOYS={'Robotín':'robotin.glb?v=8','Monumento al Cóndor':'condor.glb?v=3','Monumento':'virgen.glb?v=2','Tranvía':'tranvia.glb?v=2','Pasaje San Martín':'pasaje_sm.glb?v=3','Portones del Parque':'portones.glb?v=2','Muñeco en malla':'malla.glb?v=5','Museo Cornú':'museo.glb?v=3','Carrito de golosinas (foto)':'carrito.glb?v=3','Jirafa':'jirafa.glb?v=3','Piedra de colores':'piedra.glb?v=1','Cerro de la Gloria':'cerro.glb?v=2'};
+  var GLB_TOYS={'Robotín':'robotin.glb?v=8','Monumento al Cóndor':'condor.glb?v=3','Monumento':'virgen.glb?v=3','Tranvía':'tranvia.glb?v=2','Pasaje San Martín':'pasaje_sm.glb?v=3','Portones del Parque':'portones.glb?v=2','Muñeco en malla':'malla.glb?v=5','Museo Cornú':'museo.glb?v=3','Carrito de golosinas (foto)':'carrito.glb?v=3','Jirafa':'jirafa.glb?v=3','Piedra de colores':'piedra.glb?v=1','Cerro de la Gloria':'cerro.glb?v=2'};
   var GLB_TURN={'condor.glb?v=3':-90,'tranvia.glb?v=2':50,'pasaje_sm.glb?v=3':-35,'malla.glb?v=5':-35,'museo.glb?v=3':-30,'jirafa.glb?v=3':-20,'cerro.glb?v=2':-30};
   /* GLB_TONE: qué tan apagado se ve el color de cada modelo (1 = tal cual; menos = más oscuro). Por defecto 0.82 */
-  var GLB_TONE={'virgen.glb?v=2':0.66,'tranvia.glb?v=2':0.66,'pasaje_sm.glb?v=3':0.66,'portones.glb?v=2':0.66,'malla.glb?v=5':0.62,'museo.glb?v=3':0.58,'carrito.glb?v=3':0.62,'jirafa.glb?v=3':0.62,'piedra.glb?v=1':0.62,'cerro.glb?v=2':0.74};
+  var GLB_TONE={'virgen.glb?v=3':0.66,'tranvia.glb?v=2':0.66,'pasaje_sm.glb?v=3':0.66,'portones.glb?v=2':0.66,'malla.glb?v=5':0.62,'museo.glb?v=3':0.58,'carrito.glb?v=3':0.62,'jirafa.glb?v=3':0.62,'piedra.glb?v=1':0.62,'cerro.glb?v=2':0.74};
   /* GLB_SCALE: tamaño de cada modelo (1 = normal; 1.2 = 20 % más grande) */
   var GLB_SCALE={'jirafa.glb?v=3':1.2};
   var glbCache={}, glbWait={}, glbFailed={};

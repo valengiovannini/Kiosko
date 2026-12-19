@@ -37,6 +37,11 @@
   @keyframes swipe{0%,100%{transform:translateX(-16px) rotate(-8deg)}50%{transform:translateX(16px) rotate(8deg)}}
   @media (prefers-reduced-motion:reduce){#spinHint svg{animation:none}}
 
+  #toyLabel{position:fixed;left:0;right:0;bottom:calc(82px + env(safe-area-inset-bottom));z-index:5;text-align:center;color:#252e57;
+    padding:0 20px;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+  #toyLabel.show{opacity:1;transform:none}
+  #toyLabel .t{display:block;font:700 16px/1.2 "EB Garamond",Georgia,serif;margin-bottom:2px}
+  #toyLabel .n{display:block;font:300 21px/1.2 "Source Sans 3","Helvetica Neue",Arial,sans-serif;white-space:pre-line}
   #actions{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;
     opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .6s ease,transform .6s ease;z-index:5}
   #actions.show{opacity:1;transform:none;pointer-events:auto}
@@ -56,6 +61,7 @@
 <body>
 <div id="fade" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
+<div id="toyLabel" aria-live="polite"><span class="t">Me tocó…</span><span class="n"></span></div>
 <div id="actions" aria-hidden="true">
   <button class="act" id="btnDownload" aria-label="Descargar el juguete"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
   <button class="act" id="btnShare" aria-label="Compartir el juguete"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></svg></button>
