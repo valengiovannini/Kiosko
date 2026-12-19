@@ -251,7 +251,7 @@ window.__boot(function(){
     g.fillStyle=gr; g.fillRect(0,0,w,h);
   },false);
   var blob=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:0.45}));
-  blob.rotation.x=-Math.PI/2; blob.position.y=-1.61; scene.add(blob);
+  blob.rotation.x=-Math.PI/2; blob.position.y=-1.61; blob.visible=false;   /* halo grande desactivado: ya están las sombras reales */
   var contactTex=tex(256,256,function(g,w,h){
     var gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
     gr.addColorStop(0,'rgba(0,0,0,0.85)'); gr.addColorStop(0.45,'rgba(0,0,0,0.55)');
@@ -788,6 +788,7 @@ window.__boot(function(){
     var cb=new THREE.Vector3(); capBot.getWorldPosition(cb);
     var touch=Math.max(0,1-Math.abs((cb.y-1.3*capBot.scale.y)-ground.position.y)/0.25);
     contact.position.set(cb.x,ground.position.y+0.012,cb.z); contact.scale.set(capBot.scale.x,capBot.scale.x,1);
+    if(state===2) touch=0;   /* con la cápsula abierta, sin sombra de contacto: se desvanece */
     contact.material.opacity+=(0.8*touch-contact.material.opacity)*0.15;
     if(footShadow){
       var on=(state===2&&current&&current.userData.footShadow);
