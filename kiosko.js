@@ -27,7 +27,7 @@
     return fontsReady().then(function(){ return loadImg(window.__toyImage); }).then(function(img){
       var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H;
       var g=c.getContext('2d');
-      g.fillStyle='#f4efe4'; g.fillRect(0,0,W,H);
+      g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
       var fs=Math.min(800/img.width,800/img.height), tw=img.width*fs, th=img.height*fs, tx=(W-tw)/2, ty=100+(800-th)*0.55;
       g.drawImage(img,tx,ty,tw,th);
       g.fillStyle=INK; g.strokeStyle=INK; g.textAlign='center'; g.textBaseline='alphabetic';
