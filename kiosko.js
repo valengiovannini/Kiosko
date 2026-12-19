@@ -729,7 +729,7 @@ window.__boot(function(){
     hint.textContent='';
     var tok=++openToken;
     /* aviso de giro: solo la primera vez, se va al tocar o a los 4 s */
-    var seen=false; try{ seen=localStorage.getItem('kiosko_spinhint')==='1'; }catch(e){}
+    var seen=hintSeenThisVisit;   /* una vez por visita: se vuelve a mostrar cada vez que se entra a la página */
     if(!seen){ setTimeout(function(){ if(tok===openToken&&state===2){ spinHint.classList.add('show'); spinHintAt=performance.now(); } },1900); }
     invite=performance.now()+1300;   /* mini giro de invitación al aparecer */
     /* primero la indicación de girar; el bloque "Me tocó…" y los botones aparecen cuando esa indicación se va */
@@ -738,9 +738,9 @@ window.__boot(function(){
     if(navigator.vibrate){ try{navigator.vibrate(30);}catch(e){} }
   }
   var openToken=0, invite=0, spinHintAt=0, spinHint=document.getElementById('spinHint');
-  var afterHint=null;
+  var afterHint=null, hintSeenThisVisit=false;
   function hideSpinHint(){
-    if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); try{ localStorage.setItem('kiosko_spinhint','1'); }catch(e){} }
+    if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); hintSeenThisVisit=true; }
     if(afterHint){ var f=afterHint; afterHint=null; setTimeout(f,450); }
   }
   function closeCapsule(){
