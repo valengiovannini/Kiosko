@@ -14,7 +14,7 @@
   function fontsReady(){
     if(!document.fonts||!document.fonts.load) return Promise.resolve();
     var t=new Promise(function(ok){ setTimeout(ok,2500); });
-    return Promise.race([Promise.all([document.fonts.load('400 40px '+SERIF),document.fonts.load('300 92px '+SANS),document.fonts.load('400 30px '+SANS)]),t]).catch(function(){});
+    return Promise.race([Promise.all([document.fonts.load('700 42px '+SERIF),document.fonts.load('300 92px '+SANS),document.fonts.load('400 30px '+SANS)]),t]).catch(function(){});
   }
   function igIcon(g,x,y,s){   /* ícono de Instagram de línea */
     var r=s*0.28, w=Math.max(2,s*0.09);
@@ -32,12 +32,12 @@
       g.drawImage(img,tx,ty,tw,th);
       g.fillStyle=INK; g.strokeStyle=INK; g.textAlign='center'; g.textBaseline='alphabetic';
       /* "Me tocó…" sutil */
-      g.globalAlpha=0.8; g.font='400 40px '+SERIF; g.fillText('Me tocó…',W/2,1010);
+      g.globalAlpha=1; g.font='700 42px '+SERIF; g.fillText('Me tocó…',W/2,1012);
       /* nombre del juguete, protagonista (se achica si no entra) */
-      var raw=window.__toyName||'', name=DISPLAY[raw]||raw, size=92;
+      var raw=window.__toyName||'', name=DISPLAY[raw]||raw, size=80;
       g.globalAlpha=1; g.font='300 '+size+'px '+SANS;
-      while(size>48&&g.measureText(name).width>940){ size-=4; g.font='300 '+size+'px '+SANS; }
-      g.fillText(name,W/2,1105);
+      while(size>44&&g.measureText(name).width>820){ size-=2; g.font='300 '+size+'px '+SANS; }
+      g.fillText(name,W/2,1098);
       /* ícono de Instagram + usuario */
       g.globalAlpha=0.75; g.font='400 30px '+SANS; g.textAlign='left';
       var hw=g.measureText(HANDLE).width, s=30, gap=12, x0=W/2-(s+gap+hw)/2;
