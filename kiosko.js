@@ -732,13 +732,19 @@ window.__boot(function(){
     var seen=false; try{ seen=localStorage.getItem('kiosko_spinhint')==='1'; }catch(e){}
     if(!seen){ setTimeout(function(){ if(tok===openToken&&state===2){ spinHint.classList.add('show'); spinHintAt=performance.now(); } },1900); }
     invite=performance.now()+1300;   /* mini giro de invitación al aparecer */
-    setTimeout(function(){ if(tok===openToken&&state===2&&window.__toyImage&&window.kioskoShowActions) window.kioskoShowActions(); },1700);
+    /* primero la indicación de girar; el bloque "Me tocó…" y los botones aparecen cuando esa indicación se va */
+    function showActs(){ if(tok===openToken&&state===2&&window.__toyImage&&window.kioskoShowActions) window.kioskoShowActions(); }
+    if(seen) setTimeout(showActs,1700); else afterHint=showActs;
     if(navigator.vibrate){ try{navigator.vibrate(30);}catch(e){} }
   }
   var openToken=0, invite=0, spinHintAt=0, spinHint=document.getElementById('spinHint');
-  function hideSpinHint(){ if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); try{ localStorage.setItem('kiosko_spinhint','1'); }catch(e){} } }
+  var afterHint=null;
+  function hideSpinHint(){
+    if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); try{ localStorage.setItem('kiosko_spinhint','1'); }catch(e){} }
+    if(afterHint){ var f=afterHint; afterHint=null; setTimeout(f,450); }
+  }
   function closeCapsule(){
-    openToken++; state=0; openAt=0; busy=true; spinHint.classList.remove('show'); spinHintAt=0; invite=0;
+    openToken++; state=0; openAt=0; busy=true; spinHint.classList.remove('show'); spinHintAt=0; invite=0; afterHint=null;
     clearTimeout(autoT);
     if(window.kioskoHideActions) window.kioskoHideActions();
     poseIdle();                       /* el juguete se achica hacia adentro y las mitades se juntan */
