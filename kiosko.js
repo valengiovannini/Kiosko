@@ -75,6 +75,7 @@
   }
   window.kioskoShowActions=function(){
     prepare().catch(function(){});
+    var sh=document.getElementById('spinHint'); if(sh) sh.classList.remove('show');   /* nunca juntos: el aviso de girar y "Me tocó…" */
     var lb=document.getElementById('toyLabel');
     if(lb){ lb.querySelector('.n').textContent=window.kioskoDisplayName(window.__toyName); lb.classList.add('show'); }
     var a=document.getElementById('actions');
@@ -730,7 +731,7 @@ window.__boot(function(){
     var tok=++openToken;
     /* aviso de giro: solo la primera vez, se va al tocar o a los 4 s */
     var seen=hintSeenThisVisit;   /* una vez por visita: se vuelve a mostrar cada vez que se entra a la página */
-    if(!seen){ setTimeout(function(){ if(tok===openToken&&state===2){ spinHint.classList.add('show'); spinHintAt=performance.now(); } },1900); }
+    if(!seen){ setTimeout(function(){ if(tok===openToken&&state===2&&afterHint){ spinHint.classList.add('show'); spinHintAt=performance.now(); } },1900); }   /* si ya tocó antes de que aparezca, no se muestra: así nunca se pisa con "Me tocó…" */
     invite=performance.now()+1300;   /* mini giro de invitación al aparecer */
     /* primero la indicación de girar; el bloque "Me tocó…" y los botones aparecen cuando esa indicación se va */
     function showActs(){ if(tok===openToken&&state===2&&window.__toyImage&&window.kioskoShowActions) window.kioskoShowActions(); }
@@ -741,7 +742,7 @@ window.__boot(function(){
   var afterHint=null, hintSeenThisVisit=false;
   function hideSpinHint(){
     if(spinHint.classList.contains('show')){ spinHint.classList.remove('show'); hintSeenThisVisit=true; }
-    if(afterHint){ var f=afterHint; afterHint=null; setTimeout(f,450); }
+    if(afterHint){ var f=afterHint; afterHint=null; hintSeenThisVisit=true; setTimeout(f,450); }
   }
   function closeCapsule(){
     openToken++; state=0; openAt=0; busy=true; spinHint.classList.remove('show'); spinHintAt=0; invite=0; afterHint=null;
@@ -838,11 +839,11 @@ window.__boot(function(){
       root.rotation.z*=0.9; root.rotation.y*=0.9;
     }
     if(state===2){
+      if(spinHintAt&&now-spinHintAt>4000){ spinHintAt=0; hideSpinHint(); }   /* la indicación se va sola a los 4 s, con cualquier juguete */
       if(current&&current.userData.free){
         if(!dragging){ yaw+=vYaw; vYaw*=0.94; pitch=Math.max(-0.35,Math.min(0.95,pitch+vPitch)); vPitch*=0.9; }
         var inv=0;
         if(invite&&!dragging){ var it=(now-invite)/1400; if(it>=1) invite=0; else if(it>0) inv=Math.sin(it*Math.PI*2)*0.5*(1-it); }
-        if(spinHintAt&&now-spinHintAt>4000){ spinHintAt=0; hideSpinHint(); }
         toyHolder.rotation.set(pitch,yaw+inv,0,'YXZ');
       }else if(current&&current.userData.flat){
         /* balanceo suave (unos 15° para cada lado) + lo que lo inclines con el dedo, que vuelve solo */
